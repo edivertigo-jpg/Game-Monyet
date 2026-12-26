@@ -90,9 +90,9 @@ const hz=n=>440*2**((n-69)/12);
 setInterval(()=>{if(!ac||!on||!musik||document.hidden){berikut=0;return}
  const l=LAGU[saved?3:lv],d=30/l.bpm;if(berikut<ac.currentTime)berikut=ac.currentTime+.05;
  while(berikut<ac.currentTime+.25){const w=berikut-ac.currentTime,i=langkah%32,oleng=attack>0?1+Math.sin(langkah)*.05:1,n=l.m[i];
-  if(n)nada(hz(n)*oleng,w,d*.9,'square',.035);
-  if(i%2===0)nada(hz(l.b[(i>>2)%l.b.length]+(i%4?12:0))*oleng,w,d*1.6,'triangle',.09);
-  if(i%2)nada(5200,w,.025,'square',.008);
+  if(n)nada(hz(n)*oleng,w,d*.9,'square',.11);
+  if(i%2===0)nada(hz(l.b[(i>>2)%l.b.length]+(i%4?12:0))*oleng,w,d*1.6,'triangle',.27);
+  if(i%2)nada(5200,w,.025,'square',.025);
   langkah++;berikut+=d}},80);
 $('M').onclick=()=>{musik=!musik;$('M').classList.toggle('off',!musik);$('M').blur()};
 /* pipa oranye & ruang bawah tanah */

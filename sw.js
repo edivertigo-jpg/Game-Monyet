@@ -1,5 +1,5 @@
 // Naikkan angka versi setiap kali mengubah file game.
-const VERSI = 'edy-vertigo-v3';
+const VERSI = 'edy-vertigo-v5';
 const FILE = [
   './', 'index.html', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'icon-maskable-512.png',
@@ -7,7 +7,7 @@ const FILE = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSI).then(c => c.addAll(FILE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSI).then(c => c.addAll(FILE.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -26,17 +26,16 @@ async function simpan(req, res) {
   return res;
 }
 
+// Selalu ambil versi terbaru dari internet. Cache hanya dipakai saat offline.
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
-  if (req.mode === 'navigate') {
-    // halaman: coba internet dulu biar update cepat masuk, offline pakai cache
-    e.respondWith(
-      fetch(req).then(r => simpan(req, r))
-        .catch(async () => (await caches.match(req)) || caches.match('index.html'))
-    );
-    return;
-  }
-  // lainnya (ikon, font): cache dulu
-  e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => simpan(req, r))));
+  const lokal = new URL(req.url).origin === self.location.origin;
+  e.respondWith(
+    fetch(lokal ? new Request(req.url, { cache: 'no-store' }) : req)
+      .then(r => simpan(req, r))
+      .catch(async () =>
+        (await caches.match(req, { ignoreSearch: true })) ||
+        (req.mode === 'navigate' ? caches.match('index.html') : Response.error()))
+  );
 });
