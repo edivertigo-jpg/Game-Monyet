@@ -1,5 +1,5 @@
 // Naikkan angka versi setiap kali mengubah file game.
-const VERSI = 'edy-vertigo-v5';
+const VERSI = 'edy-vertigo-v6';
 const FILE = [
   './', 'index.html', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'icon-maskable-512.png',
